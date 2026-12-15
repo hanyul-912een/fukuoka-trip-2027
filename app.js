@@ -338,6 +338,49 @@ var TRIPS = window.__BOOT.trips;
       return seeded.concat(custom).sort(function(a,b){ return (a.time||'').localeCompare(b.time||''); });
     }
 
+
+    function thumbHtml(it){
+      var imgs = (window.__BOOT && window.__BOOT.ui && window.__BOOT.ui.imgs) || {};
+      var u = it.loc && imgs[it.loc];
+      if (!u) return '';
+      return '<img src="'+u+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" style="display:block;width:100%;height:132px;object-fit:cover;border-radius:12px;margin:10px 0 2px;background:var(--chip-bg);">';
+    }
+    var leafletP = null;
+    function loadLeaflet(){
+      if (window.L) return Promise.resolve();
+      if (leafletP) return leafletP;
+      leafletP = new Promise(function(res, rej){
+        var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'; document.head.appendChild(l);
+        var sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc);
+      });
+      return leafletP;
+    }
+    function buildRouteMap(box, pinStops){
+      var coords = (window.__BOOT && window.__BOOT.ui && window.__BOOT.ui.coords) || {};
+      var holder = { invalidateSize:function(){}, fitBounds:function(){}, __bounds:null };
+      box.innerHTML = '<div class="rm-canvas" style="height:300px;border-radius:12px;overflow:hidden;background:var(--chip-bg);"></div>'+
+        '<div style="font-size:11px;color:var(--ink-soft);margin-top:6px;">핀 위치는 대략적이에요. 핀을 누르면 구글맵으로 정확한 위치를 열어요.</div>';
+      loadLeaflet().then(function(){
+        var pts = [];
+        pinStops.forEach(function(st, i){ var c = coords[st.loc]; if (c) pts.push({n:i+1, c:c, st:st}); });
+        if (!pts.length) { box.querySelector('.rm-canvas').textContent = '이 날은 표시할 위치 정보가 아직 없어요.'; return; }
+        var map = L.map(box.querySelector('.rm-canvas'), { scrollWheelZoom:false });
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, attribution:'© OpenStreetMap' }).addTo(map);
+        var latlngs = pts.map(function(p){ return p.c; });
+        if (latlngs.length > 1) L.polyline(latlngs, { color:'#2e5c40', weight:3, opacity:0.7, dashArray:'6 6' }).addTo(map);
+        pts.forEach(function(p){
+          var ic = L.divIcon({ className:'', iconSize:[26,26], iconAnchor:[13,13], html:'<div style="width:26px;height:26px;border-radius:50%;background:#2e5c40;color:#fff;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;font:800 12px sans-serif;">'+p.n+'</div>' });
+          var m = L.marker(p.c, { icon:ic }).addTo(map);
+          var a = document.createElement('a'); a.href = 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.st.loc); a.target = '_blank'; a.rel = 'noopener'; a.textContent = p.n+'. '+p.st.name+' · 구글맵 ↗';
+          m.bindPopup(a);
+        });
+        var b = L.latLngBounds(latlngs); map.__bounds = b;
+        map.fitBounds(b, { padding:[24,24] });
+        setTimeout(function(){ map.invalidateSize(); map.fitBounds(b, { padding:[24,24] }); }, 100);
+        holder.invalidateSize = function(){ map.invalidateSize(); }; holder.fitBounds = function(bb,o){ map.fitBounds(bb,o); }; holder.__bounds = b;
+      }).catch(function(){ box.querySelector('.rm-canvas').textContent = '지도를 불러오지 못했어요.'; });
+      return holder;
+    }
     function renderDayList(dayIdx, listEl, day){
       var items = mergedStops(dayIdx, day);
       listEl.innerHTML = '';
@@ -354,8 +397,19 @@ var TRIPS = window.__BOOT.trips;
         var q = function(x){ return encodeURIComponent(x.loc); };
         var openUrl = 'https://www.google.com/maps/dir/'+pinStops.map(q).join('/');
         rc.innerHTML = '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><strong style="flex:1;min-width:0;">하루 동선 (1→'+pinStops.length+')</strong>'+
-          '<a href="'+openUrl+'" target="_blank" rel="noopener" style="background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:7px 14px;font-size:12px;font-weight:700;text-decoration:none;">구글맵에서 보기 ↗</a></div>';
+          '<button type="button" class="route-map-toggle" style="background:var(--surface);color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:6px 13px;font-size:12px;font-weight:700;cursor:pointer;">지도로 보기</button>'+
+          '<a href="'+openUrl+'" target="_blank" rel="noopener" style="background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:7px 14px;font-size:12px;font-weight:700;text-decoration:none;">구글맵에서 보기 ↗</a></div>'+
+          '<div class="route-map" style="display:none;margin-top:10px;"></div>';
         listEl.appendChild(rc);
+        (function(){
+          var btn = rc.querySelector('.route-map-toggle'), box = rc.querySelector('.route-map'), built = null;
+          btn.addEventListener('click', function(){
+            var show = box.style.display === 'none';
+            box.style.display = show ? 'block' : 'none';
+            btn.textContent = show ? '지도 닫기' : '지도로 보기';
+            if (show) { if (!built) built = buildRouteMap(box, pinStops); else setTimeout(function(){ built.invalidateSize(); built.fitBounds(built.__bounds, {padding:[24,24]}); }, 50); }
+          });
+        })();
       }
       items.forEach(function(it, idx){
         var row = document.createElement('div'); row.className = 'tl-row';
@@ -381,6 +435,7 @@ var TRIPS = window.__BOOT.trips;
               '<div class="lcard-title">'+(pinOf[idx] ? '<span style="display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:11px;font-weight:800;margin-right:6px;vertical-align:1px;">'+pinOf[idx]+'</span>' : '')+it.name+tagHtml+'</div>'+
               rmHtml+
             '</div>'+
+            thumbHtml(it)+
             ((locHtml || noteLine) ? '<div class="lcard-div"></div><div class="lcard-bottom" style="flex-direction:column;align-items:flex-start;gap:5px;">'+locHtml+noteLine+'</div>' : '')+
           '</div>';
         var isLast = idx === items.length - 1;

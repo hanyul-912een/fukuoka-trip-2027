@@ -443,9 +443,10 @@ svg.ico{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;st
       [['stayBanner','stayBanner'],['transBanner','transBanner']].forEach(function(p){
         var el = document.getElementById(p[0]); if (el && ui[p[1]]) { el.innerHTML = ui[p[1]]; el.style.display = ''; }
       });
+      if (ui.imgs) { var dp = document.getElementById('dayPanels'); if (dp && dp.parentNode) { var cr = document.createElement('div'); cr.style.cssText = 'font-size:11px;color:var(--ink-soft);margin-top:12px;'; cr.textContent = '일부 사진: Wikimedia Commons / Wikipedia (CC 라이선스)'; dp.parentNode.appendChild(cr); } }
       gate.style.display = 'none';
       document.getElementById('appRoot').style.display = '';
-      var s = document.createElement('script'); s.src = 'app.js?v=1'; document.body.appendChild(s);
+      var s = document.createElement('script'); s.src = 'app.js?v=2'; document.body.appendChild(s);
     }).catch(function(){ showGate('연결에 실패했어요. 잠시 후 다시 시도해주세요.'); });
   }
 
