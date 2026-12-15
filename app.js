@@ -358,6 +358,16 @@ var TRIPS = window.__BOOT.trips;
     function buildRouteMap(box, pinStops){
       var coords = (window.__BOOT && window.__BOOT.ui && window.__BOOT.ui.coords) || {};
       var holder = { invalidateSize:function(){}, fitBounds:function(){}, __bounds:null };
+      var gkey = window.__BOOT && window.__BOOT.ui && window.__BOOT.ui.gmapsKey;
+      if (gkey && pinStops.length >= 2) {
+        var qs = function(x){ return encodeURIComponent(x.loc); };
+        var wps = pinStops.slice(1, -1).map(qs).join('%7C');
+        var src = 'https://www.google.com/maps/embed/v1/directions?key=' + encodeURIComponent(gkey) +
+          '&origin=' + qs(pinStops[0]) + '&destination=' + qs(pinStops[pinStops.length-1]) + (wps ? '&waypoints=' + wps : '') + '&language=ko&region=JP';
+        box.innerHTML = '<iframe title="하루 동선 구글맵" src="' + src + '" loading="lazy" referrerpolicy="origin-when-cross-origin" allowfullscreen style="display:block;width:100%;height:340px;border:0;border-radius:12px;background:var(--chip-bg);"></iframe>'+
+          '<div style="font-size:11px;color:var(--ink-soft);margin-top:6px;">구글맵 경로예요. 이동 수단에 따라 시간은 달라질 수 있어요.</div>';
+        return holder;
+      }
       box.innerHTML = '<div class="rm-canvas" style="height:300px;border-radius:12px;overflow:hidden;background:var(--chip-bg);"></div>'+
         '<div style="font-size:11px;color:var(--ink-soft);margin-top:6px;">핀 위치는 대략적이에요. 핀을 누르면 구글맵으로 정확한 위치를 열어요.</div>';
       loadLeaflet().then(function(){
