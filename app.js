@@ -396,9 +396,13 @@ var TRIPS = window.__BOOT.trips;
         var rc = document.createElement('div'); rc.className = 'route-card';
         var q = function(x){ return encodeURIComponent(x.loc); };
         var openUrl = 'https://www.google.com/maps/dir/'+pinStops.map(q).join('/');
-        rc.innerHTML = '<div class="route-head"><strong>하루 동선<span class="sub">'+pinStops.length+'곳을 순서대로</span></strong></div>'+
+        var dd = new Date(currentTrip.targetDate + 'T00:00:00'); dd.setDate(dd.getDate() + dayIdx);
+        var wk2 = ['일','월','화','수','목','금','토'][dd.getDay()];
+        rc.innerHTML = '<div class="route-sum"><div class="route-ic"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div>'+
+          '<div class="route-tx"><strong>Day '+(dayIdx+1)+' · '+(dd.getMonth()+1)+'월 '+dd.getDate()+'일 ('+wk2+')</strong><span>하루 동선을 순서대로 확인해요</span></div>'+
+          '<div class="route-cnt"><small>총 방문지</small><b>'+pinStops.length+'곳</b></div></div>'+
           '<div class="route-chips"><button type="button" class="route-map-toggle btn-soft">지도로 보기</button>'+
-          '<a class="btn-soft dark" href="'+openUrl+'" target="_blank" rel="noopener">구글맵에서 보기 ↗</a></div>'+
+          '<a class="btn-soft dark" href="'+openUrl+'" target="_blank" rel="noopener">구글맵 열기 ↗</a></div>'+
           '<div class="route-map" style="display:none;"></div>';
         listEl.appendChild(rc);
         (function(){
@@ -635,8 +639,11 @@ var TRIPS = window.__BOOT.trips;
       var parts = day.label.split('·');
       var dayDate = new Date(trip.targetDate + 'T00:00:00'); dayDate.setDate(dayDate.getDate() + i);
       var isToday = dayDate.getTime() === today.getTime();
-      var el = document.createElement('div'); el.className = 'home-day' + (isToday ? ' today' : '');
-      el.innerHTML = '<div class="d1">'+(parts[0]||day.label).trim()+'</div><div class="d2">'+(parts[1]||'').trim()+'</div>'+(isToday ? '<span class="today-dot"></span>' : '');
+      var firstDay = new Date(trip.targetDate + 'T00:00:00');
+      var isCur = isToday || (i === 0 && today < firstDay);
+      var wk = ['일','월','화','수','목','금','토'][dayDate.getDay()];
+      var el = document.createElement('div'); el.className = 'home-day' + (isCur ? ' today' : '');
+      el.innerHTML = '<div class="d1">'+(parts[0]||day.label).trim()+'</div><div class="d2">'+(parts[1]||'').trim()+' <span class="wk">('+wk+')</span></div>';
       el.addEventListener('click', function(){ gotoPanel('itinerary', i); });
       homeDayStrip.appendChild(el);
     });

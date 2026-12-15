@@ -1,10 +1,10 @@
 /* ===== Theme v2: clean, neutral, black-accent ===== */
 html:root{
-  --bg:#f3f3f1; --surface:#ffffff; --ink:#111113; --ink-soft:#8a8a90;
+  --bg:#f8f8f8; --surface:#ffffff; --ink:#111113; --ink-soft:#8a8a8a;
   --line:#ececea; --chip-bg:#ebebe9;
   --accent:#111113; --accent-ink:#ffffff; --accent-soft:#f1f1ef;
   --link:#2f5fd6; --ok:#1f9d55;
-  --shadow:0 1px 2px rgba(17,17,19,.04), 0 10px 28px -18px rgba(17,17,19,.18);
+  --shadow:0 4px 16px rgba(0,0,0,.06);
   --font:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Noto Sans KR','Apple SD Gothic Neo',sans-serif;
   color-scheme:light;
 }
@@ -164,3 +164,32 @@ html body{word-break:keep-all;overflow-wrap:break-word;}
 body[data-panel]:not([data-panel="home"]) .hero-card{min-height:104px;padding:18px 22px;border-radius:24px;}
 body[data-panel]:not([data-panel="home"]) .hero-title{font-size:20px;}
 body[data-panel]:not([data-panel="home"]) .hero-meta{margin-top:8px;font-size:12px;}
+/* ===== GPT review pass ===== */
+.home-day{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 2px;}
+.home-day .d2{font-size:15px;white-space:nowrap;}
+.home-day .wk{font-size:11px;font-weight:600;opacity:.7;}
+.home-day.today .d1,.home-day.today .d2{color:var(--accent-ink);}
+.home-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) !important;gap:12px;align-items:stretch;}
+.sum-stack{gap:12px;}
+.sum-card{padding:14px 14px;gap:10px;}
+.sum-card .lcard-badge{display:none;}
+.sum-main .t2{font-size:13.5px;}
+.bento-card{padding:16px;display:flex;flex-direction:column;}
+.bento-card .section-head h2{font-size:15px;}
+.home-row3{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:12px;}
+.home-row3 > :nth-child(3){grid-column:1 / -1;}
+.mini-card{padding:15px;min-width:0;}
+.mini-card-body .mc-icon{display:none;}
+.people-pill{display:inline-flex;align-items:center;gap:5px;margin-left:8px;vertical-align:3px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;color:var(--ink);}
+.hero-pill{display:inline-flex;align-self:flex-start;align-items:center;gap:5px;background:rgba(255,255,255,.22);backdrop-filter:blur(6px);color:#fff;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;margin-bottom:10px;position:relative;z-index:1;}
+/* itinerary summary card */
+.route-sum{display:flex;align-items:center;gap:12px;}
+.route-ic{width:40px;height:40px;border-radius:12px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
+.route-tx{flex:1;min-width:0;}
+.route-tx strong{display:block;font-size:15.5px;font-weight:800;letter-spacing:-0.025em;}
+.route-tx span{display:block;font-size:12px;color:var(--ink-soft);margin-top:1px;}
+.route-cnt{text-align:right;flex:0 0 auto;padding-left:12px;border-left:1px solid var(--line);}
+.route-cnt small{display:block;font-size:10.5px;color:var(--ink-soft);font-weight:600;}
+.route-cnt b{font-size:20px;font-weight:800;letter-spacing:-0.03em;}
+.route-chips{margin-top:14px;}
+.lcard,.route-card,.bento-card,.sum-card,.mini-card{border-radius:24px;}
