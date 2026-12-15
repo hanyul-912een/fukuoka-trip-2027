@@ -1471,7 +1471,10 @@ var TRIPS = window.__BOOT.trips;
     } catch(e) { return []; }
   }
   function loadPackingCats(){
-    if (packingCatsLive === null) packingCatsLive = loadPackingCatsLocal();
+    if (packingCatsLive === null) {
+      if (typeof PACKING_DEFAULT_CATS === 'undefined') return [];
+      packingCatsLive = loadPackingCatsLocal();
+    }
     return packingCatsLive;
   }
   function savePackingCats(cats){

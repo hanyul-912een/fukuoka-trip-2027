@@ -262,7 +262,7 @@ svg.ico{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;st
 
   <div class="section-head"><h2>숙소 기록</h2></div>
   <button type="button" class="add-btn" id="stayToggleForm">+ 숙소 추가</button>
-  <form id="stayForm" style="display:none;flex-direction:column;gap:8px;background:var(--surface);border-radius:18px;box-shadow:var(--shadow);padding:14px;margin:10px 0 14px;">
+  <form novalidate id="stayForm" style="display:none;flex-direction:column;gap:8px;background:var(--surface);border-radius:18px;box-shadow:var(--shadow);padding:14px;margin:10px 0 14px;">
     <input id="stayName" type="text" placeholder="숙소 이름" style="border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:var(--font);font-size:13.5px;padding:9px 12px;border-radius:10px;">
     <input id="stayDates" type="text" placeholder="체크인/아웃 (예: 2/4 ~ 2/7)" style="border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:var(--font);font-size:13.5px;padding:9px 12px;border-radius:10px;">
     <input id="stayMemo" type="text" placeholder="메모 (주소, 가격 등, 선택)" style="border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:var(--font);font-size:13.5px;padding:9px 12px;border-radius:10px;">
@@ -278,7 +278,7 @@ svg.ico{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;st
 
   <div class="section-head"><h2>시내 교통 기록</h2></div>
   <button type="button" class="add-btn" id="transToggleForm">+ 교통편 추가</button>
-  <form id="transForm" style="display:none;flex-direction:column;gap:8px;background:var(--surface);border-radius:18px;box-shadow:var(--shadow);padding:14px;margin:10px 0 14px;">
+  <form novalidate id="transForm" style="display:none;flex-direction:column;gap:8px;background:var(--surface);border-radius:18px;box-shadow:var(--shadow);padding:14px;margin:10px 0 14px;">
     <input id="transName" type="text" placeholder="이름 (예: 공항선 지하철, IC카드)" style="border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:var(--font);font-size:13.5px;padding:9px 12px;border-radius:10px;">
     <input id="transMemo" type="text" placeholder="메모 (예: 공항 → 텐진, 약 25분, 260엔)" style="border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:var(--font);font-size:13.5px;padding:9px 12px;border-radius:10px;">
     <button type="submit" style="border:none;background:var(--accent);color:var(--accent-ink);font-family:var(--font);font-weight:700;font-size:13.5px;padding:10px;border-radius:10px;cursor:pointer;">교통편 추가</button>
@@ -292,7 +292,7 @@ svg.ico{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;st
     <h2>예약 기록</h2>
   </div>
   <button type="button" class="add-btn" id="resToggleForm">+ 예약 등록하기</button>
-  <form id="resForm" style="display:none;flex-direction:column;gap:8px;background:var(--surface);border-radius:18px;box-shadow:var(--shadow);padding:14px;margin:10px 0 14px;">
+  <form novalidate id="resForm" style="display:none;flex-direction:column;gap:8px;background:var(--surface);border-radius:18px;box-shadow:var(--shadow);padding:14px;margin:10px 0 14px;">
     <select id="resType" style="border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:var(--font);font-size:13.5px;padding:9px 12px;border-radius:10px;">
       <option value="plane">✈️ 항공편</option>
       <option value="bed">🛏️ 숙소</option>
@@ -313,7 +313,7 @@ svg.ico{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;st
   <div class="section-head"><h2>준비물</h2></div>
   <div class="note-banner">추가할 때 분류를 고르고, 특정 사람만 챙기는 거면 그 사람을 선택하세요. 아무도 선택하지 않으면 다 같이 챙기는 공통 준비물이 돼요.</div>
   <button type="button" class="add-btn" id="packingAddItemToggle">+ 준비물 추가</button>
-  <form id="packingAddItemForm" style="display:none;flex-direction:column;gap:8px;background:var(--surface);border-radius:18px;box-shadow:var(--shadow);padding:14px;margin:10px 0 14px;">
+  <form novalidate id="packingAddItemForm" style="display:none;flex-direction:column;gap:8px;background:var(--surface);border-radius:18px;box-shadow:var(--shadow);padding:14px;margin:10px 0 14px;">
     <div style="font-size:12px;font-weight:700;color:var(--ink-soft);">분류</div>
     <select id="packingItemCat" style="border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:var(--font);font-size:13.5px;padding:9px 12px;border-radius:10px;"></select>
     <input id="packingItemInput" type="text" placeholder="준비물 이름 (예: 핫팩)" style="border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:var(--font);font-size:13.5px;padding:9px 12px;border-radius:10px;">
@@ -335,7 +335,7 @@ svg.ico{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;st
   </div>
   <button type="button" class="add-btn" id="expenseToggleForm">+ 지출 기록 추가</button>
   <div class="note-banner" id="expenseNeedCompanions" style="display:none">먼저 오른쪽 위 <b>사람 아이콘</b>에서 같이 간 사람을 등록해주세요.</div>
-  <form id="expenseForm" style="display:none;flex-direction:column;gap:8px;background:var(--surface);border-radius:18px;box-shadow:var(--shadow);padding:14px;margin:10px 0 14px;">
+  <form novalidate id="expenseForm" style="display:none;flex-direction:column;gap:8px;background:var(--surface);border-radius:18px;box-shadow:var(--shadow);padding:14px;margin:10px 0 14px;">
     <input id="expenseName" type="text" placeholder="항목 (예: 모츠나베 저녁)" style="border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:var(--font);font-size:13.5px;padding:9px 12px;border-radius:10px;">
     <div style="display:flex;gap:8px;">
       <input id="expenseAmount" type="number" inputmode="numeric" placeholder="금액" style="flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:var(--font);font-size:13.5px;padding:9px 12px;border-radius:10px;">
@@ -359,7 +359,7 @@ svg.ico{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;st
   </div>
   <div class="note-banner" style="margin-bottom:10px;">쇼핑 꿀팁, 가서 찍을 릴스 등 링크 모음이에요. 카드를 누르면 바로 링크로 이동해요.</div>
   <button type="button" class="add-btn" id="refToggleForm">+ 레퍼런스 추가</button>
-  <form id="refForm" style="display:none;flex-direction:column;gap:8px;background:var(--surface);border-radius:18px;box-shadow:var(--shadow);padding:14px;margin:10px 0 14px;">
+  <form novalidate id="refForm" style="display:none;flex-direction:column;gap:8px;background:var(--surface);border-radius:18px;box-shadow:var(--shadow);padding:14px;margin:10px 0 14px;">
     <select id="refCat" style="border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:var(--font);font-size:13.5px;padding:9px 12px;border-radius:10px;">
       <option value="tip">💡 꿀팁</option>
       <option value="reel">🎬 릴스</option>
@@ -368,7 +368,7 @@ svg.ico{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;st
     </select>
     <input id="refName" type="text" placeholder="제목 (예: 이오시스 텐진점)" style="border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:var(--font);font-size:13.5px;padding:9px 12px;border-radius:10px;">
     <input id="refMemo" type="text" placeholder="설명 (예: 캐릭터 굿즈샵, 가서 릴스 찍기)" style="border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:var(--font);font-size:13.5px;padding:9px 12px;border-radius:10px;">
-    <input id="refUrl" type="url" placeholder="링크 (인스타/유튜브/지도 등 URL)" style="border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:var(--font);font-size:13.5px;padding:9px 12px;border-radius:10px;">
+    <input id="refUrl" type="text" inputmode="url" autocapitalize="off" placeholder="링크 (인스타/유튜브/지도 등 URL)" style="border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:var(--font);font-size:13.5px;padding:9px 12px;border-radius:10px;">
     <button type="submit" style="border:none;background:var(--accent);color:var(--accent-ink);font-family:var(--font);font-weight:700;font-size:13.5px;padding:10px;border-radius:10px;cursor:pointer;">레퍼런스 추가</button>
   </form>
   <div class="daytabs" id="refFilter" role="tablist"></div>
@@ -376,7 +376,7 @@ svg.ico{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;st
 </section>
 
 </div>
-<link rel="stylesheet" href="theme.css?v=4">
+<link rel="stylesheet" href="theme.css?v=5">
 <div id="gate" style="min-height:100vh;display:none;align-items:center;justify-content:center;padding:24px">
   <form id="gateForm" style="width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px;background:var(--surface);box-shadow:var(--shadow);border-radius:22px;padding:22px">
     <div style="font-size:18px;font-weight:800">여행 페이지</div>
@@ -448,7 +448,7 @@ svg.ico{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;st
       if (ui.imgs) { var dp = document.getElementById('dayPanels'); if (dp && dp.parentNode) { var cr = document.createElement('div'); cr.style.cssText = 'font-size:11px;color:var(--ink-soft);margin-top:12px;'; cr.textContent = '일부 사진: Wikimedia Commons / Wikipedia (CC 라이선스)'; dp.parentNode.appendChild(cr); } }
       gate.style.display = 'none';
       document.getElementById('appRoot').style.display = '';
-      var s = document.createElement('script'); s.src = 'app.js?v=4'; s.onload = initNav; document.body.appendChild(s);
+      var s = document.createElement('script'); s.src = 'app.js?v=5'; s.onload = initNav; document.body.appendChild(s);
     }).catch(function(){ showGate('연결에 실패했어요. 잠시 후 다시 시도해주세요.'); });
   }
 
