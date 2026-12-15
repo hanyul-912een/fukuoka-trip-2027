@@ -393,13 +393,13 @@ var TRIPS = window.__BOOT.trips;
       var pinOf = {}, pinStops = [];
       items.forEach(function(it, idx){ if (it.loc && it.loc.indexOf('공항') < 0 && pinStops.length < 12 && (!pinStops.length || pinStops[pinStops.length-1].loc !== it.loc)) { pinOf[idx] = String(pinStops.length+1); pinStops.push(it); } });
       if (pinStops.length >= 2) {
-        var rc = document.createElement('div'); rc.className = 'note-banner'; rc.style.cssText = 'margin:0 0 12px;';
+        var rc = document.createElement('div'); rc.className = 'route-card';
         var q = function(x){ return encodeURIComponent(x.loc); };
         var openUrl = 'https://www.google.com/maps/dir/'+pinStops.map(q).join('/');
-        rc.innerHTML = '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><strong style="flex:1;min-width:0;">하루 동선 (1→'+pinStops.length+')</strong>'+
-          '<button type="button" class="route-map-toggle" style="background:var(--surface);color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:6px 13px;font-size:12px;font-weight:700;cursor:pointer;">지도로 보기</button>'+
-          '<a href="'+openUrl+'" target="_blank" rel="noopener" style="background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:7px 14px;font-size:12px;font-weight:700;text-decoration:none;">구글맵에서 보기 ↗</a></div>'+
-          '<div class="route-map" style="display:none;margin-top:10px;"></div>';
+        rc.innerHTML = '<div class="route-head"><strong>하루 동선<span class="sub">'+pinStops.length+'곳을 순서대로</span></strong></div>'+
+          '<div class="route-chips"><button type="button" class="route-map-toggle btn-soft">지도로 보기</button>'+
+          '<a class="btn-soft dark" href="'+openUrl+'" target="_blank" rel="noopener">구글맵에서 보기 ↗</a></div>'+
+          '<div class="route-map" style="display:none;"></div>';
         listEl.appendChild(rc);
         (function(){
           var btn = rc.querySelector('.route-map-toggle'), box = rc.querySelector('.route-map'), built = null;
@@ -414,29 +414,29 @@ var TRIPS = window.__BOOT.trips;
       items.forEach(function(it, idx){
         var row = document.createElement('div'); row.className = 'tl-row';
         var rmHtml = it.seeded ? '' :
-          '<button class="edit" title="수정" style="background:none;border:none;color:var(--ink-soft);font-size:15px;cursor:pointer;margin-left:auto;">✎</button>'+
-          '<button class="rm" title="삭제" style="background:none;border:none;color:var(--ink-soft);font-size:17px;cursor:pointer;">×</button>';
-        var tagHtml = it.catLabel ? ' <span style="font-size:10px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:2px 7px;border-radius:999px;margin-left:4px;vertical-align:1px;">'+it.catLabel+'</span>' : '';
+          '<div class="card-actions"><button class="edit" title="수정">✎</button><button class="rm" title="삭제">×</button></div>';
+        var tagHtml = it.catLabel ? '<span class="cat-tag">'+it.catLabel+'</span>' : '';
+        var imgs = (window.__BOOT && window.__BOOT.ui && window.__BOOT.ui.imgs) || {};
+        var imgHtml = (it.loc && imgs[it.loc]) ? '<img class="thumb" src="'+imgs[it.loc]+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '';
+        var qLoc = it.loc ? encodeURIComponent(it.loc) : '';
         var locHtml = it.loc ?
-          '<div style="width:100%;">'+
-            '<div style="display:flex;align-items:center;gap:6px;">'+
-              '<a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(it.loc)+'" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:5px;color:var(--ink-soft);text-decoration:none;flex:1;min-width:0;">'+icon('pin').replace('class="ico"','class="ico" style="width:13px;height:13px;flex-shrink:0;"')+'<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+it.loc+'</span></a>'+
-              '<a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(it.loc)+'" target="_blank" rel="noopener" style="flex-shrink:0;white-space:nowrap;font-size:11px;font-weight:700;color:var(--accent-ink);background:var(--accent);padding:4px 9px;border-radius:999px;text-decoration:none;">구글맵 ↗</a>'+
-              '<button type="button" class="map-toggle" style="background:none;border:none;color:var(--accent);font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;">지도 보기</button>'+
-            '</div>'+
-            '<div class="map-embed" style="display:none;margin-top:7px;"></div>'+
-          '</div>' : '';
-        var noteLine = (it.note ? '<span>'+it.note+'</span>' : '') + (it.move ? '<span style="display:block;margin-top:2px;padding:6px 9px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:12.5px;font-weight:600;">→ 다음 이동: '+it.move+'</span>' : '');
+          '<a class="loc-name" href="https://www.google.com/maps/search/?api=1&query='+qLoc+'" target="_blank" rel="noopener">'+icon('pin')+'<span>'+it.loc+'</span></a>' : '';
+        var actHtml = it.loc ?
+          '<div class="act-row"><button type="button" class="map-toggle btn-soft">지도 보기</button>'+
+          '<a class="btn-soft dark" href="https://www.google.com/maps/search/?api=1&query='+qLoc+'" target="_blank" rel="noopener">구글맵 ↗</a></div>'+
+          '<div class="map-embed" style="display:none;"></div>' : '';
+        var moveHtml = it.move ? '<div class="move-box"><svg viewBox="0 0 24 24"><path d="M7 7l10 10"/><path d="M17 8v9H8"/></svg><div><b>다음 이동</b>'+it.move+'</div></div>' : '';
+        var noteHtml = it.note ? '<p class="note-txt">'+it.note+'</p>' : '';
+        var bodyInner = imgHtml + locHtml + noteHtml + moveHtml + actHtml;
         row.innerHTML =
-          '<div class="tl-rail"><div class="tl-time">'+(it.time||'–')+'</div><div class="tl-line"></div></div>'+
+          '<div class="tl-rail"><div class="tl-time">'+(it.time||'–')+'</div><div class="tl-dot"></div><div class="tl-line"></div></div>'+
           '<div class="tl-card lcard">'+
             '<div class="lcard-top">'+
               '<div class="lcard-badge'+(it.on?' on':'')+'">'+icon(it.icon)+'</div>'+
-              '<div class="lcard-title">'+(pinOf[idx] ? '<span style="display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:11px;font-weight:800;margin-right:6px;vertical-align:1px;">'+pinOf[idx]+'</span>' : '')+it.name+tagHtml+'</div>'+
+              '<div class="lcard-title">'+(pinOf[idx] ? '<span class="pin">'+pinOf[idx]+'</span>' : '')+it.name+tagHtml+'</div>'+
               rmHtml+
             '</div>'+
-            thumbHtml(it)+
-            ((locHtml || noteLine) ? '<div class="lcard-div"></div><div class="lcard-bottom" style="flex-direction:column;align-items:flex-start;gap:5px;">'+locHtml+noteLine+'</div>' : '')+
+            (bodyInner ? '<div class="card-body">'+bodyInner+'</div>' : '')+
           '</div>';
         var isLast = idx === items.length - 1;
         if (isLast) row.querySelector('.tl-line').style.display = 'none';
@@ -450,7 +450,7 @@ var TRIPS = window.__BOOT.trips;
               mapToggleBtn.textContent = '지도 보기';
             } else {
               if (!mapEmbed.dataset.loaded) {
-                mapEmbed.innerHTML = '<iframe src="https://maps.google.com/maps?q='+encodeURIComponent(it.loc)+'&output=embed" style="width:100%;height:160px;border:0;border-radius:10px;" loading="lazy"></iframe>';
+                mapEmbed.innerHTML = '<iframe src="https://maps.google.com/maps?q='+encodeURIComponent(it.loc)+'&output=embed" style="width:100%;height:190px;border:0;border-radius:14px;" loading="lazy"></iframe>';
                 mapEmbed.dataset.loaded = '1';
               }
               mapEmbed.style.display = 'block';
@@ -590,18 +590,35 @@ var TRIPS = window.__BOOT.trips;
 
 
     // stay + transport (split into their own tabs)
+    var AIRPORTS = { ICN:['인천','인천국제공항'], FUK:['후쿠오카','후쿠오카공항'] };
+    function flightHtml(label, text){
+      var m = /^(.+?\))\s+(\d\d:\d\d)\s+(\w{3})(?:\s+\w+)?\s*→\s*(\d\d:\d\d)\s+(\w{3})\s*\((\d+)편\)$/.exec(text);
+      if (!m) return null;
+      var A = AIRPORTS[m[3]] || [m[3], m[3]], B = AIRPORTS[m[5]] || [m[5], m[5]];
+      return '<div class="flight">'+
+        '<div class="flight-date"><span>'+m[1]+'</span><span class="pill">'+icon('plane').replace('class="ico"','class="ico" style="width:13px;height:13px"')+m[6]+'편</span><span>'+label+'</span></div>'+
+        '<div class="flight-route"><div class="fr-rail"><div class="fr-dot"></div><div class="fr-line"><svg viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2L15 22l-4-9-9-4 20-7z"/></svg></div><div class="fr-dot end"></div></div>'+
+        '<div class="fr-stops"><div><div class="fr-city"><b>'+A[0]+'</b><time>'+m[2]+'</time></div><div class="fr-airport">'+A[1]+' · '+m[3]+'</div></div>'+
+        '<div><div class="fr-city"><b>'+B[0]+'</b><time>'+m[4]+'</time></div><div class="fr-airport">'+B[1]+' · '+m[5]+'</div></div></div></div></div>';
+    }
     function renderInfoGrid(gridEl, items){
       gridEl.innerHTML = '';
       items.forEach(function(g){
         var card = document.createElement('div'); card.className = 'lcard';
-        var rowsHtml = g.rows.map(function(r){
-          return '<div class="lcard-bottom" style="border-top:1px solid var(--line)"><span>'+r[0]+'</span><span style="font-weight:700;color:var(--ink)">'+r[1]+'</span></div>';
+        var flights = '', rest = [];
+        g.rows.forEach(function(r){
+          var f = (r[0] === '가는 편' || r[0] === '오는 편') ? flightHtml(r[0], r[1]) : null;
+          if (f) flights += f; else rest.push(r);
+        });
+        var rowsHtml = rest.map(function(r){
+          return '<div class="lcard-bottom" style="border-top:1px solid var(--line)"><span>'+r[0]+'</span><span style="font-weight:700;color:var(--ink);text-align:right">'+r[1]+'</span></div>';
         }).join('');
         card.innerHTML =
           '<div class="lcard-top">'+
             '<div class="lcard-badge">'+icon(g.icon)+'</div>'+
             '<div class="lcard-title">'+g.title+'</div>'+
           '</div>'+
+          (flights ? '<div class="lcard-div"></div><div style="padding-top:14px">'+flights+'</div>' : '')+
           rowsHtml;
         gridEl.appendChild(card);
       });
