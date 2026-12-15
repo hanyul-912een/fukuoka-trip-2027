@@ -383,9 +383,11 @@ var TRIPS = window.__BOOT.trips;
           });
           return window.__gmP;
         };
-        var cacheKey = 'gm-geo-v1';
+        var cacheKey = 'gm-geo-v2';
         var cache = {}; try { cache = JSON.parse(localStorage.getItem(cacheKey) || '{}'); } catch(e){}
         var geocode = function(loc){
+          var known = (window.__BOOT && window.__BOOT.ui && window.__BOOT.ui.coords) || {};
+          if (known[loc]) return Promise.resolve(known[loc]);
           if (cache[loc]) return Promise.resolve(cache[loc]);
           return new google.maps.Geocoder().geocode({ address: loc, region: 'JP', bounds: { north:34.0, south:33.1, east:131.6, west:130.1 } }).then(function(r){
             var p = r.results && r.results[0] && r.results[0].geometry.location;
