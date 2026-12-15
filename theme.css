@@ -200,3 +200,6 @@ body[data-panel]:not([data-panel="home"]) .hero-meta{margin-top:8px;font-size:12
 .bento-card .section-head{gap:6px;flex-wrap:nowrap;}
 .bento-card .section-head h2{white-space:nowrap;font-size:15px;}
 .bento-card .section-head a,.bento-card .section-head button{font-size:11px;white-space:nowrap;flex:0 0 auto;}
+/* next-up full row, progress + cost side by side */
+.home-grid{grid-template-columns:minmax(0,1fr) !important;}
+.home-grid .sum-stack{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
