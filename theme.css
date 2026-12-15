@@ -193,3 +193,7 @@ body[data-panel]:not([data-panel="home"]) .hero-meta{margin-top:8px;font-size:12
 .route-cnt b{font-size:20px;font-weight:800;letter-spacing:-0.03em;}
 .route-chips{margin-top:14px;}
 .lcard,.route-card,.bento-card,.sum-card,.mini-card{border-radius:24px;}
+.sum-card .section-head h2,.sum-card h2{white-space:nowrap;font-size:15px;}
+.sum-card .section-head a,.sum-card .section-head button{font-size:11px;white-space:nowrap;}
+.sum-main{min-width:0;}
+.sum-main .t1,.sum-main .t2{overflow:hidden;text-overflow:ellipsis;}
