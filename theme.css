@@ -197,3 +197,6 @@ body[data-panel]:not([data-panel="home"]) .hero-meta{margin-top:8px;font-size:12
 .sum-card .section-head a,.sum-card .section-head button{font-size:11px;white-space:nowrap;}
 .sum-main{min-width:0;}
 .sum-main .t1,.sum-main .t2{overflow:hidden;text-overflow:ellipsis;}
+.bento-card .section-head{gap:6px;flex-wrap:nowrap;}
+.bento-card .section-head h2{white-space:nowrap;font-size:15px;}
+.bento-card .section-head a,.bento-card .section-head button{font-size:11px;white-space:nowrap;flex:0 0 auto;}
