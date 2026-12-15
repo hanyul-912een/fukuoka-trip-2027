@@ -153,3 +153,14 @@ h1,h2,h3{letter-spacing:-0.025em;}
 .sheet button{display:flex;align-items:center;gap:14px;width:100%;border:none;background:none;color:var(--ink);font-family:var(--font);font-size:15px;font-weight:700;padding:14px;border-radius:18px;cursor:pointer;text-align:left;}
 .sheet button:active{background:var(--accent-soft);}
 .sheet button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+
+.lcard-title{display:flex;flex-wrap:wrap;align-items:center;gap:3px 0;}
+.cat-tag{white-space:nowrap;}
+.lcard-bottom{align-items:flex-start;}
+.lcard-bottom > span:first-child{flex:0 0 auto;white-space:nowrap;}
+.lcard-bottom > span:last-child{min-width:0;text-align:right;line-height:1.5;}
+
+html body{word-break:keep-all;overflow-wrap:break-word;}
+body[data-panel]:not([data-panel="home"]) .hero-card{min-height:104px;padding:18px 22px;border-radius:24px;}
+body[data-panel]:not([data-panel="home"]) .hero-title{font-size:20px;}
+body[data-panel]:not([data-panel="home"]) .hero-meta{margin-top:8px;font-size:12px;}

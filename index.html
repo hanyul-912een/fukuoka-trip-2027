@@ -376,7 +376,7 @@ svg.ico{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;st
 </section>
 
 </div>
-<link rel="stylesheet" href="theme.css?v=3">
+<link rel="stylesheet" href="theme.css?v=4">
 <div id="gate" style="min-height:100vh;display:none;align-items:center;justify-content:center;padding:24px">
   <form id="gateForm" style="width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px;background:var(--surface);box-shadow:var(--shadow);border-radius:22px;padding:22px">
     <div style="font-size:18px;font-weight:800">여행 페이지</div>
@@ -448,7 +448,7 @@ svg.ico{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;st
       if (ui.imgs) { var dp = document.getElementById('dayPanels'); if (dp && dp.parentNode) { var cr = document.createElement('div'); cr.style.cssText = 'font-size:11px;color:var(--ink-soft);margin-top:12px;'; cr.textContent = '일부 사진: Wikimedia Commons / Wikipedia (CC 라이선스)'; dp.parentNode.appendChild(cr); } }
       gate.style.display = 'none';
       document.getElementById('appRoot').style.display = '';
-      var s = document.createElement('script'); s.src = 'app.js?v=3'; s.onload = initNav; document.body.appendChild(s);
+      var s = document.createElement('script'); s.src = 'app.js?v=4'; s.onload = initNav; document.body.appendChild(s);
     }).catch(function(){ showGate('연결에 실패했어요. 잠시 후 다시 시도해주세요.'); });
   }
 
@@ -495,6 +495,7 @@ svg.ico{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;st
     document.body.appendChild(bg); document.body.appendChild(sheet); document.body.appendChild(nav);
     function sync(){
       var sel = document.querySelector('#mainTabs [aria-selected="true"]'); var cur = sel ? sel.getAttribute('data-panel') : 'home';
+      document.body.dataset.panel = cur;
       var inMore = MORE.some(function(m){ return m[0] === cur; });
       nav.querySelectorAll('button').forEach(function(b){ var k = b.dataset.k; b.setAttribute('aria-current', (k === cur || (k === 'more' && inMore)) ? 'true' : 'false'); });
     }

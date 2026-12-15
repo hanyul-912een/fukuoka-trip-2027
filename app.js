@@ -367,9 +367,9 @@ var TRIPS = window.__BOOT.trips;
         var map = L.map(box.querySelector('.rm-canvas'), { scrollWheelZoom:false });
         L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, attribution:'© OpenStreetMap' }).addTo(map);
         var latlngs = pts.map(function(p){ return p.c; });
-        if (latlngs.length > 1) L.polyline(latlngs, { color:'#2e5c40', weight:3, opacity:0.7, dashArray:'6 6' }).addTo(map);
+        if (latlngs.length > 1) L.polyline(latlngs, { color:'#111113', weight:3, opacity:0.7, dashArray:'6 6' }).addTo(map);
         pts.forEach(function(p){
-          var ic = L.divIcon({ className:'', iconSize:[26,26], iconAnchor:[13,13], html:'<div style="width:26px;height:26px;border-radius:50%;background:#2e5c40;color:#fff;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;font:800 12px sans-serif;">'+p.n+'</div>' });
+          var ic = L.divIcon({ className:'', iconSize:[26,26], iconAnchor:[13,13], html:'<div style="width:26px;height:26px;border-radius:50%;background:#111113;color:#fff;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;font:800 12px sans-serif;">'+p.n+'</div>' });
           var m = L.marker(p.c, { icon:ic }).addTo(map);
           var a = document.createElement('a'); a.href = 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.st.loc); a.target = '_blank'; a.rel = 'noopener'; a.textContent = p.n+'. '+p.st.name+' · 구글맵 ↗';
           m.bindPopup(a);
@@ -592,7 +592,7 @@ var TRIPS = window.__BOOT.trips;
     // stay + transport (split into their own tabs)
     var AIRPORTS = { ICN:['인천','인천국제공항'], FUK:['후쿠오카','후쿠오카공항'] };
     function flightHtml(label, text){
-      var m = /^(.+?\))\s+(\d\d:\d\d)\s+(\w{3})(?:\s+\w+)?\s*→\s*(\d\d:\d\d)\s+(\w{3})\s*\((\d+)편\)$/.exec(text);
+      var m = /^(.+?\))\s+(\d\d:\d\d)\s+(\w{3})(?:\s+\w+)?\s*→\s*(\d\d:\d\d)\s+(\w{3})(?:\s+\w+)?\s*\((\d+)편\)$/.exec(text);
       if (!m) return null;
       var A = AIRPORTS[m[3]] || [m[3], m[3]], B = AIRPORTS[m[5]] || [m[5], m[5]];
       return '<div class="flight">'+
