@@ -359,13 +359,66 @@ var TRIPS = window.__BOOT.trips;
       var coords = (window.__BOOT && window.__BOOT.ui && window.__BOOT.ui.coords) || {};
       var holder = { invalidateSize:function(){}, fitBounds:function(){}, __bounds:null };
       var gkey = window.__BOOT && window.__BOOT.ui && window.__BOOT.ui.gmapsKey;
-      if (gkey && pinStops.length >= 2) {
+      function embedFallback(){
         var qs = function(x){ return encodeURIComponent(x.loc); };
         var wps = pinStops.slice(1, -1).map(qs).join('%7C');
         var src = 'https://www.google.com/maps/embed/v1/directions?key=' + encodeURIComponent(gkey) +
           '&origin=' + qs(pinStops[0]) + '&destination=' + qs(pinStops[pinStops.length-1]) + (wps ? '&waypoints=' + wps : '') + '&language=ko&region=JP';
-        box.innerHTML = '<iframe title="하루 동선 구글맵" src="' + src + '" loading="lazy" referrerpolicy="origin-when-cross-origin" allowfullscreen style="display:block;width:100%;height:340px;border:0;border-radius:12px;background:var(--chip-bg);"></iframe>'+
-          '<div style="font-size:11px;color:var(--ink-soft);margin-top:6px;">구글맵 경로예요. 이동 수단에 따라 시간은 달라질 수 있어요.</div>';
+        box.innerHTML = '<iframe title="하루 동선 구글맵" src="' + src + '" loading="lazy" referrerpolicy="origin-when-cross-origin" allowfullscreen style="display:block;width:100%;height:340px;border:0;border-radius:12px;background:var(--chip-bg);"></iframe>';
+      }
+      if (gkey && pinStops.length >= 2) {
+        box.innerHTML = '<div class="gm-canvas" style="height:340px;border-radius:12px;overflow:hidden;background:var(--chip-bg);display:flex;align-items:center;justify-content:center;color:var(--ink-soft);font-size:13px;">지도 불러오는 중…</div>'+
+          '<div style="font-size:11px;color:var(--ink-soft);margin-top:6px;">번호 핀은 구글 검색 위치예요. 핀을 누르면 구글맵으로 열려요.</div>';
+        var cv = box.querySelector('.gm-canvas');
+        var gm = null;
+        var loadGm = function(){
+          if (window.google && google.maps && google.maps.Map) return Promise.resolve();
+          if (window.__gmP) return window.__gmP;
+          window.__gmP = new Promise(function(res, rej){
+            window.__gmCb = res;
+            window.gm_authFailure = function(){ rej(new Error('auth')); };
+            var sc = document.createElement('script');
+            sc.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(gkey) + '&callback=__gmCb&language=ko&region=JP&loading=async';
+            sc.async = true; sc.onerror = rej; document.head.appendChild(sc);
+          });
+          return window.__gmP;
+        };
+        var cacheKey = 'gm-geo-v1';
+        var cache = {}; try { cache = JSON.parse(localStorage.getItem(cacheKey) || '{}'); } catch(e){}
+        var geocode = function(loc){
+          if (cache[loc]) return Promise.resolve(cache[loc]);
+          return new google.maps.Geocoder().geocode({ address: loc, region: 'JP', bounds: { north:34.0, south:33.1, east:131.6, west:130.1 } }).then(function(r){
+            var p = r.results && r.results[0] && r.results[0].geometry.location;
+            if (!p) return null;
+            var c = [p.lat(), p.lng()]; cache[loc] = c;
+            try { localStorage.setItem(cacheKey, JSON.stringify(cache)); } catch(e){}
+            return c;
+          }).catch(function(){ return null; });
+        };
+        loadGm().then(function(){
+          return Promise.all(pinStops.map(function(st){ return geocode(st.loc); }));
+        }).then(function(cs){
+          var pts = []; pinStops.forEach(function(st, i){ if (cs[i]) pts.push({ n:i+1, c:{ lat:cs[i][0], lng:cs[i][1] }, st:st }); });
+          if (!pts.length) throw new Error('nogeo');
+          cv.textContent = '';
+          var map = new google.maps.Map(cv, { zoom:12, center:pts[0].c, disableDefaultUI:true, zoomControl:true, gestureHandling:'cooperative', clickableIcons:false });
+          var bounds = new google.maps.LatLngBounds();
+          new google.maps.Polyline({ path: pts.map(function(p){ return p.c; }), map:map, strokeColor:'#111113', strokeOpacity:0.75, strokeWeight:3, geodesic:true });
+          var iw = new google.maps.InfoWindow();
+          pts.forEach(function(p){
+            bounds.extend(p.c);
+            var mk = new google.maps.Marker({ position:p.c, map:map, label:{ text:String(p.n), color:'#fff', fontWeight:'800', fontSize:'13px' },
+              icon:{ path: google.maps.SymbolPath.CIRCLE, scale:13, fillColor:'#111113', fillOpacity:1, strokeColor:'#fff', strokeWeight:2 } });
+            mk.addListener('click', function(){
+              var a = document.createElement('a'); a.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(p.st.loc); a.target = '_blank'; a.rel = 'noopener';
+              a.style.cssText = 'font:600 13px sans-serif;color:#2f5fd6;text-decoration:none;'; a.textContent = p.n + '. ' + p.st.name + ' · 구글맵 ↗';
+              iw.setContent(a); iw.open({ map:map, anchor:mk });
+            });
+          });
+          if (pts.length > 1) map.fitBounds(bounds, 40); else map.setZoom(15);
+          holder.invalidateSize = function(){ google.maps.event.trigger(map, 'resize'); map.fitBounds(bounds, 40); };
+          holder.fitBounds = function(){};
+        }).catch(function(){ embedFallback(); });
         return holder;
       }
       box.innerHTML = '<div class="rm-canvas" style="height:300px;border-radius:12px;overflow:hidden;background:var(--chip-bg);"></div>'+
