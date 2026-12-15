@@ -413,6 +413,8 @@ var TRIPS = window.__BOOT.trips;
             btn.textContent = show ? '지도 닫기' : '지도로 보기';
             if (show) { if (!built) built = buildRouteMap(box, pinStops); else setTimeout(function(){ built.invalidateSize(); built.fitBounds(built.__bounds, {padding:[24,24]}); }, 50); }
           });
+          btn.click();
+          if (window.ResizeObserver) { try { new ResizeObserver(function(){ if (built && box.offsetWidth > 0) { built.invalidateSize(); if (built.__bounds) built.fitBounds(built.__bounds, {padding:[24,24]}); } }).observe(box); } catch(e){} }
         })();
       }
       items.forEach(function(it, idx){
