@@ -411,7 +411,7 @@ var TRIPS = window.__BOOT.trips;
             var show = box.style.display === 'none';
             box.style.display = show ? 'block' : 'none';
             btn.textContent = show ? '지도 닫기' : '지도로 보기';
-            if (show) { if (!built) built = buildRouteMap(box, pinStops); else setTimeout(function(){ built.invalidateSize(); built.fitBounds(built.__bounds, {padding:[24,24]}); }, 50); }
+            if (show) { if (!built) { built = buildRouteMap(box, pinStops); [150, 600, 1500].forEach(function(ms){ setTimeout(function(){ try { if (box.offsetWidth > 0 && built && built.__bounds) { built.invalidateSize(); built.fitBounds(built.__bounds, {padding:[24,24]}); } } catch(e){} }, ms); }); } else setTimeout(function(){ built.invalidateSize(); built.fitBounds(built.__bounds, {padding:[24,24]}); }, 50); }
           });
           btn.click();
           if (window.ResizeObserver) { try { new ResizeObserver(function(){ if (built && box.offsetWidth > 0) { built.invalidateSize(); if (built.__bounds) built.fitBounds(built.__bounds, {padding:[24,24]}); } }).observe(box); } catch(e){} }
