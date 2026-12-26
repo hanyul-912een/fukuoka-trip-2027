@@ -275,3 +275,9 @@ body[data-panel]:not([data-panel="home"]) .hero-meta{margin-top:8px;font-size:12
 .tl-transit-btn.has span{white-space:normal;overflow:visible;min-width:0;}
 .tl-transit-btn.has b{display:block;font-size:12px;font-weight:700;color:var(--ink-soft);}
 .tl-gmap-link{font-size:12.5px;padding:7px 4px;text-decoration:none;}
+
+/* all seven sections sit in the bottom bar */
+.bnav{width:min(96vw,460px);box-sizing:border-box;padding-left:6px;padding-right:6px;gap:0;}
+.bnav button{flex:1 1 0;min-width:0;padding-left:0;padding-right:0;}
+.bnav button span{white-space:nowrap;letter-spacing:-0.04em;}
+.home-row3 .mini-card:only-child{grid-column:1/-1;}

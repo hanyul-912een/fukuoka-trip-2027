@@ -962,14 +962,12 @@ var TRIPS = window.__BOOT.trips;
       homeShortcuts.appendChild(row);
     });
 
-    // row 3: 교통편 / 숙소 / 예약 — each its own card with a direct "+ 추가" shortcut
+    // row 3: 예약 — its own card with a direct "+ 추가" shortcut
     var homeRow3 = document.getElementById('homeRow3');
     homeRow3.innerHTML = '';
     var resCount = (typeof loadRes === 'function') ? loadRes().length : 0;
     var resPreview = (typeof loadRes === 'function' && loadRes().length) ? loadRes()[loadRes().length-1] : null;
     var row3Cards = [
-      { title:'교통편', icon: transportCard.icon, t1: transportCard.t1, t2: transportCard.t2, goto:'transport', addToggle:'transToggleForm' },
-      { title:'숙소', icon: stayCard.icon, t1: stayCard.t1, t2: stayCard.t2, goto:'stay', addToggle:'stayToggleForm' },
       { title:'예약', icon:'ticket', t1: resCount ? resCount+'건 등록됨' : '예약', t2: resPreview ? resPreview.name : '등록된 예약이 없어요', goto:'reservations', addToggle:'resToggleForm' },
     ];
     row3Cards.forEach(function(rc){
