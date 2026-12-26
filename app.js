@@ -226,6 +226,108 @@
   function onItinChange(list){ itinCustomLive = list; refreshItinFromLive(); if (currentTrip) renderNextUp(currentTrip); }
   function onTransitChange(obj){ transitNotesLive = obj || {}; refreshItinFromLive(); }
   function loadItinCustomNU(){ return itinCustomLive; }
+
+  // Shared notes under each itinerary stop. Keyed by the stop's name (or id, for
+  // stops people added), so changing a stop's time or day keeps its notes.
+  // Updates repaint only the notes, so a half-typed note is never wiped.
+  var NOTES_KEY = 'fukuoka-trip-stop-notes';
+  var stopNotesLive = [];
+  var noteDrafts = {}; // stop key -> { text, editId } while its form is open
+  function stopNoteKey(it){ return it.seeded ? 's:' + it.name : 'c:' + it.id; }
+  function onNotesChange(list){
+    stopNotesLive = list;
+    document.querySelectorAll('.sn-box').forEach(paintNotes);
+  }
+  function noteWhen(ts){
+    var d = new Date(ts);
+    return isNaN(d) ? '' : (d.getMonth()+1) + '/' + d.getDate() + ' ' + ('0'+d.getHours()).slice(-2) + ':' + ('0'+d.getMinutes()).slice(-2);
+  }
+  function fillNoteText(el, text){
+    String(text || '').split(/(https?:\/\/[^\s]+)/g).forEach(function(part){
+      if (/^https?:\/\//.test(part)) {
+        var a = document.createElement('a');
+        a.href = part; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = part;
+        el.appendChild(a);
+      } else el.appendChild(document.createTextNode(part));
+    });
+  }
+  function noteBtn(cls, label, onClick){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = cls; b.textContent = label;
+    b.addEventListener('click', onClick);
+    return b;
+  }
+  function paintNotes(box){
+    var key = box.dataset.key, listEl = box.querySelector('.sn-list');
+    var notes = stopNotesLive.filter(function(n){ return n.stop === key; })
+      .sort(function(a,b){ return (a.at||0) - (b.at||0); });
+    listEl.innerHTML = '';
+    notes.forEach(function(n){
+      var row = document.createElement('div'); row.className = 'sn-item';
+      var tx = document.createElement('div'); tx.className = 'sn-text'; fillNoteText(tx, n.text);
+      var meta = document.createElement('div'); meta.className = 'sn-meta';
+      var who = document.createElement('span');
+      who.textContent = (n.by ? n.by + ' · ' : '') + noteWhen(n.at) + (n.edited ? ' · 수정됨' : '');
+      meta.appendChild(who);
+      meta.appendChild(noteBtn('sn-act', '수정', function(){ openNoteForm(box, { text: n.text, editId: n.id }); }));
+      var armed = false;
+      var del = noteBtn('sn-act', '삭제', function(){
+        if (!armed) {
+          armed = true; del.textContent = '정말 삭제?'; del.classList.add('warn');
+          setTimeout(function(){ armed = false; del.textContent = '삭제'; del.classList.remove('warn'); }, 3000);
+          return;
+        }
+        deleteItem('stopNotes', NOTES_KEY, n.id, onNotesChange);
+      });
+      meta.appendChild(del);
+      row.appendChild(tx); row.appendChild(meta); listEl.appendChild(row);
+    });
+    box.querySelector('.sn-open').textContent = notes.length ? '+ 메모 더 쓰기' : '+ 메모 추가';
+  }
+  function closeNoteForm(box){
+    delete noteDrafts[box.dataset.key];
+    box.querySelector('.sn-form').innerHTML = '';
+    box.querySelector('.sn-open').style.display = '';
+  }
+  function openNoteForm(box, draft, quiet){
+    var key = box.dataset.key, wrap = box.querySelector('.sn-form');
+    noteDrafts[key] = draft;
+    box.querySelector('.sn-open').style.display = 'none';
+    wrap.innerHTML =
+      '<form><textarea rows="3" maxlength="1000" aria-label="메모" placeholder="예: 19:00 3명 예약 완료, 지민 이름으로"></textarea>'+
+      '<input type="text" maxlength="20" aria-label="쓴 사람" placeholder="쓴 사람 (선택)">'+
+      '<p class="sn-tip">예약번호나 카드번호는 적지 마세요. 링크를 아는 사람은 모두 볼 수 있어요.</p>'+
+      '<div class="sn-btns"><button type="button" class="sn-cancel">취소</button><button type="submit" class="sn-save">저장</button></div></form>';
+    var ta = wrap.querySelector('textarea'), by = wrap.querySelector('input');
+    ta.value = draft.text || '';
+    var orig = draft.editId ? stopNotesLive.filter(function(n){ return n.id === draft.editId; })[0] : null;
+    try { by.value = orig ? (orig.by || '') : (localStorage.getItem('trip-note-name') || ''); } catch(e){}
+    if (draft.by !== undefined) by.value = draft.by;
+    ta.addEventListener('input', function(){ draft.text = ta.value; });
+    by.addEventListener('input', function(){ draft.by = by.value; });
+    wrap.querySelector('.sn-cancel').addEventListener('click', function(){ closeNoteForm(box); });
+    wrap.querySelector('form').addEventListener('submit', function(e){
+      e.preventDefault();
+      var text = ta.value.trim(), name = by.value.trim();
+      if (!text) { ta.focus(); return; }
+      if (!orig) { try { localStorage.setItem('trip-note-name', name); } catch(err){} }
+      var id = draft.editId || (Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
+      var entry = { stop: key, text: text, by: name, at: orig ? orig.at : Date.now() };
+      if (orig) entry.edited = true;
+      closeNoteForm(box);
+      writeItem('stopNotes', NOTES_KEY, id, entry, onNotesChange);
+    });
+    if (!quiet) ta.focus();
+  }
+  function mountNotes(card, it){
+    var box = document.createElement('div');
+    box.className = 'sn-box'; box.dataset.key = stopNoteKey(it);
+    box.innerHTML = '<div class="sn-list"></div><div class="sn-form"></div>';
+    box.appendChild(noteBtn('sn-open', '+ 메모 추가', function(){ openNoteForm(box, { text: '' }); }));
+    card.appendChild(box);
+    paintNotes(box);
+    if (noteDrafts[box.dataset.key]) openNoteForm(box, noteDrafts[box.dataset.key], true);
+  }
   function stopDateTimeNU(trip, dayIdx, timeStr){
     var d = new Date(trip.targetDate + 'T00:00:00');
     d.setDate(d.getDate() + dayIdx);
@@ -549,6 +651,7 @@ var TRIPS = window.__BOOT.trips;
             form.querySelector('.itin-name').focus();
           });
         }
+        mountNotes(row.querySelector('.tl-card'), it);
         listEl.appendChild(row);
 
         // transit connector: how to get from this stop to the next one (도보/버스 등), user-editable
@@ -878,6 +981,7 @@ var TRIPS = window.__BOOT.trips;
   // once (not inside renderTrip, which can re-run), so every viewer's edits
   // reach everyone else without a page reload.
   syncList('itinCustom', ITIN_KEY, onItinChange);
+  syncList('stopNotes', NOTES_KEY, onNotesChange);
   syncDoc('meta/transitNotes', TRANSIT_KEY, {}, onTransitChange);
 
   // keep the "다음 일정" banner honest as real time passes, without re-rendering
@@ -1750,5 +1854,143 @@ var TRIPS = window.__BOOT.trips;
   syncList('transLog', TRANS_KEY, onTransChange);
   syncList('stayLog', STAY_KEY, onStayChange);
   syncList('refs', REF_KEY, onRefsChange);
+
+  // ---- shopping list: screenshots shown as a gallery, one memo line each.
+  // The list holds small thumbnails; the readable image sits in its own doc
+  // (shopFull/<id>) and is only fetched when someone opens it.
+  (function(){
+    var SHOP_KEY = 'fukuoka-trip-shopping';
+    var items = [], drafts = [], saving = false;
+    var fileEl = document.getElementById('shFile'), form = document.getElementById('shDrafts');
+    var msg = document.getElementById('shMsg'), grid = document.getElementById('shGrid');
+    function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+    function safeImg(u){ return /^data:image\/(jpeg|png|webp);base64,/.test(u || '') ? u : ''; }
+
+    function loadImage(file){
+      return new Promise(function(ok, no){
+        var url = URL.createObjectURL(file), im = new Image();
+        im.onload = function(){ URL.revokeObjectURL(url); ok(im); };
+        im.onerror = function(){ URL.revokeObjectURL(url); no(new Error('image')); };
+        im.src = url;
+      });
+    }
+    function draw(im, w, h, sx, sy, sw, sh, q){
+      var c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h);
+      var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+      x.drawImage(im, sx, sy, sw, sh, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', q);
+    }
+    function shrink(file){
+      return loadImage(file).then(function(im){
+        var W = im.naturalWidth, H = im.naturalHeight;
+        // thumbnail: 4:5 crop from the middle
+        var cw = Math.min(W, H * 0.8), ch = cw / 0.8, tw = Math.min(400, cw);
+        var thumb = draw(im, tw, tw / 0.8, (W - cw) / 2, (H - ch) / 2, cw, ch, 0.72);
+        // full: shrink until it fits comfortably in one 1 MB document
+        var side = 1800, q = 0.82, full;
+        do {
+          var k = Math.min(1, side / Math.max(W, H));
+          full = draw(im, W * k, H * k, 0, 0, W, H, q);
+          side *= 0.85; q = Math.max(0.6, q - 0.04);
+        } while (full.length > 800000 && side > 500);
+        return { thumb: thumb, full: full, memo: '' };
+      });
+    }
+
+    function renderDrafts(){
+      form.innerHTML = '';
+      form.style.display = drafts.length ? 'flex' : 'none';
+      drafts.forEach(function(d, i){
+        var row = el('div', 'sh-draft');
+        var im = el('img'); im.src = d.thumb; im.alt = '';
+        var inp = el('input'); inp.type = 'text'; inp.maxLength = 80; inp.placeholder = '한 줄 메모 (선택)'; inp.value = d.memo;
+        inp.setAttribute('aria-label', '한 줄 메모');
+        inp.addEventListener('input', function(){ d.memo = inp.value; });
+        var rm = el('button', 'sh-x', '✕'); rm.type = 'button'; rm.setAttribute('aria-label', '빼기');
+        rm.addEventListener('click', function(){ if (!saving) { drafts.splice(i, 1); renderDrafts(); } });
+        row.appendChild(im); row.appendChild(inp); row.appendChild(rm); form.appendChild(row);
+      });
+      if (drafts.length) {
+        var b = el('button', 'sh-save', saving ? '올리는 중…' : drafts.length + '장 올리기');
+        b.type = 'submit'; b.disabled = saving; form.appendChild(b);
+      }
+    }
+    fileEl.addEventListener('change', function(){
+      var files = Array.prototype.slice.call(fileEl.files || []); fileEl.value = '';
+      if (!files.length) return;
+      msg.textContent = '사진을 준비하고 있어요…';
+      var bad = 0;
+      files.reduce(function(p, f){
+        return p.then(function(){ return shrink(f); }).then(function(d){ drafts.push(d); }, function(){ bad++; });
+      }, Promise.resolve()).then(function(){
+        msg.textContent = bad ? bad + '장은 열 수 없는 파일이라 뺐어요.' : '';
+        renderDrafts();
+      });
+    });
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      if (saving || !drafts.length) return;
+      if (!CLAUDE_DB) { msg.textContent = '아직 연결 중이에요. 잠시 후 다시 눌러주세요.'; return; }
+      saving = true; msg.textContent = ''; renderDrafts();
+      var at = Date.now();
+      function next(){
+        if (!drafts.length) return Promise.resolve();
+        var d = drafts[0], id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        return CLAUDE_DB.doc('shopFull/' + id).set({ img: d.full }).then(function(){
+          return CLAUDE_DB.collection('shopping').doc(id).set({ thumb: d.thumb, memo: d.memo.trim(), at: at++ });
+        }).then(function(){ drafts.shift(); renderDrafts(); return next(); });
+      }
+      next().catch(function(){ msg.textContent = '올리지 못했어요. 인터넷 연결을 확인하고 다시 눌러주세요.'; })
+        .then(function(){ saving = false; renderDrafts(); });
+    });
+
+    function openItem(it){
+      var bg = el('div', 'sh-view'); bg.setAttribute('role', 'dialog'); bg.setAttribute('aria-modal', 'true'); bg.setAttribute('aria-label', '쇼핑 캡처');
+      var im = el('img'); im.alt = it.memo || '쇼핑 캡처'; im.src = safeImg(it.thumb);
+      var pic = el('div', 'sh-pic'); pic.appendChild(im);
+      var bar = el('form', 'sh-bar');
+      var inp = el('input'); inp.type = 'text'; inp.maxLength = 80; inp.placeholder = '한 줄 메모'; inp.value = it.memo || ''; inp.setAttribute('aria-label', '한 줄 메모');
+      var save = el('button', 'sh-ok', '저장'); save.type = 'submit';
+      var del = el('button', 'sh-del', '삭제'); del.type = 'button';
+      var x = el('button', 'sh-close', '✕'); x.type = 'button'; x.setAttribute('aria-label', '닫기');
+      function close(){ document.removeEventListener('keydown', onKey); bg.remove(); document.body.style.overflow = ''; }
+      function onKey(e){ if (e.key === 'Escape') close(); }
+      document.addEventListener('keydown', onKey);
+      x.addEventListener('click', close);
+      pic.addEventListener('click', function(e){ if (e.target === pic) close(); });
+      bar.addEventListener('submit', function(e){
+        e.preventDefault();
+        writeItem('shopping', SHOP_KEY, it.id, { thumb: it.thumb, memo: inp.value.trim(), at: it.at }, onShop);
+        close();
+      });
+      var armed = false;
+      del.addEventListener('click', function(){
+        if (!armed) { armed = true; del.textContent = '정말 삭제?'; setTimeout(function(){ armed = false; del.textContent = '삭제'; }, 3000); return; }
+        deleteItem('shopping', SHOP_KEY, it.id, onShop);
+        deleteItem('shopFull', SHOP_KEY + '-full', it.id);
+        close();
+      });
+      bar.appendChild(inp); bar.appendChild(save); bar.appendChild(del);
+      bg.appendChild(x); bg.appendChild(pic); bg.appendChild(bar);
+      document.body.appendChild(bg); document.body.style.overflow = 'hidden';
+      if (CLAUDE_DB) CLAUDE_DB.doc('shopFull/' + it.id).get().then(function(s){
+        var u = s.exists && safeImg((s.data() || {}).img); if (u) im.src = u;
+      }).catch(function(){});
+    }
+    function onShop(list){
+      items = list.slice().sort(function(a, b){ return (b.at || 0) - (a.at || 0); });
+      grid.innerHTML = '';
+      if (!items.length) { grid.appendChild(el('p', 'sh-empty', '사고 싶은 것 캡처를 올려두면 여기에 모여요.')); return; }
+      items.forEach(function(it){
+        var c = el('button', 'sh-card'); c.type = 'button';
+        var im = el('img'); im.loading = 'lazy'; im.alt = it.memo ? '' : '쇼핑 캡처'; im.src = safeImg(it.thumb);
+        c.appendChild(im);
+        if (it.memo) c.appendChild(el('span', '', it.memo));
+        c.addEventListener('click', function(){ openItem(it); });
+        grid.appendChild(c);
+      });
+    }
+    syncList('shopping', SHOP_KEY, onShop);
+  })();
   syncDoc('meta/packingCats', PACKING_KEY, null, function(cats){ if (cats) { packingCatsLive = cats; renderPackingCats(); refreshHomeSummary(); } });
 })();
