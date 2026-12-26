@@ -266,3 +266,12 @@ body[data-panel]:not([data-panel="home"]) .hero-meta{margin-top:8px;font-size:12
 .ss-list p{margin:3px 0 0;font-size:13px;line-height:1.55;color:var(--ink-soft);}
 .ss-list a{display:inline-block;padding:7px 0;font-size:13px;font-weight:700;color:var(--ink);}
 @media (prefers-reduced-motion:reduce){.ss-box summary svg{transition:none;}}
+
+/* suggested transport between two stops */
+.tl-transit-pill{flex-direction:column;align-items:flex-start;gap:4px;}
+.tl-transit-pill .tl-transit-form{width:100%;}
+.tl-transit-btn.has{width:100%;box-sizing:border-box;align-items:flex-start;gap:10px;text-align:left;border:none !important;border-radius:16px !important;background:var(--accent-soft);color:var(--ink) !important;padding:12px 14px;font-size:13px !important;font-weight:500;line-height:1.55;}
+.tl-transit-btn.has svg{width:15px;height:15px;margin-top:3px;color:var(--ink-soft);}
+.tl-transit-btn.has span{white-space:normal;overflow:visible;min-width:0;}
+.tl-transit-btn.has b{display:block;font-size:12px;font-weight:700;color:var(--ink-soft);}
+.tl-gmap-link{font-size:12.5px;padding:7px 4px;text-decoration:none;}

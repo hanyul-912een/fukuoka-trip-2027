@@ -456,7 +456,7 @@ var TRIPS = window.__BOOT.trips;
 
     function mergedStops(dayIdx, day){
       var seeded = day.stops.map(function(s){
-        return { seeded:true, time:s.time||'', icon:s.icon, name:s.name, note:s.note, on:s.on, loc:s.loc, move:s.move, shops:s.shops };
+        return { seeded:true, time:s.time||'', icon:s.icon, name:s.name, note:s.note, on:s.on, loc:s.loc, move:s.move, arrive:s.arrive, shops:s.shops };
       });
       var custom = itinCustomLive.filter(function(c){ return c.dayIdx === dayIdx; }).map(function(c){
         var cat = ITIN_CATS[c.cat] || ITIN_CATS.etc;
@@ -623,7 +623,8 @@ var TRIPS = window.__BOOT.trips;
           '<div class="act-row"><button type="button" class="map-toggle btn-soft">지도 보기</button>'+
           '<a class="btn-soft dark" href="https://www.google.com/maps/search/?api=1&query='+qLoc+'" target="_blank" rel="noopener">구글맵 ↗</a></div>'+
           '<div class="map-embed" style="display:none;"></div>' : '';
-        var moveHtml = it.move ? '<div class="move-box"><svg viewBox="0 0 24 24"><path d="M7 7l10 10"/><path d="M17 8v9H8"/></svg><div><b>다음 이동</b>'+it.move+'</div></div>' : '';
+        // between stops the hint lives in the connector below; only a day's last stop keeps it in the card
+        var moveHtml = (it.move && idx === items.length - 1) ? '<div class="move-box"><svg viewBox="0 0 24 24"><path d="M7 7l10 10"/><path d="M17 8v9H8"/></svg><div><b>다음 이동</b>'+it.move+'</div></div>' : '';
         var noteHtml = it.note ? '<p class="note-txt">'+it.note+'</p>' : '';
         var bodyInner = imgHtml + locHtml + noteHtml + moveHtml + actHtml;
         row.innerHTML =
@@ -686,28 +687,33 @@ var TRIPS = window.__BOOT.trips;
           var transitKey = dayIdx + '::' + itinItemKey(it) + '::' + itinItemKey(nextIt);
           var transitRow = document.createElement('div'); transitRow.className = 'tl-row tl-transit-row';
           var savedNote = transitNotesLive[transitKey] || '';
+          var recMove = it.move || nextIt.arrive || ''; // suggestion shown until someone writes their own
           transitRow.innerHTML =
             '<div class="tl-rail"><div class="tl-line"></div></div>'+
-            '<div class="tl-transit-pill"><button type="button" class="tl-transit-btn">'+icon('arrow')+'<span>'+(savedNote || '이동 방법 추가')+'</span></button></div>'+
-            ((it.loc && nextIt.loc && it.loc !== nextIt.loc) ? '<a class="tl-gmap-link" href="https://www.google.com/maps/dir/?api=1&travelmode=transit&origin='+encodeURIComponent(it.loc)+'&destination='+encodeURIComponent(nextIt.loc)+'" target="_blank" rel="noopener" style="align-self:center;margin-left:8px;white-space:nowrap;font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:6px 10px;border-radius:999px;text-decoration:none;">구글맵 길찾기 ↗</a>' : '');
-          (function(transitRow, transitKey, savedNote){
+            '<div class="tl-transit-pill"><button type="button" class="tl-transit-btn'+(savedNote || recMove ? ' has' : '')+'">'+icon('arrow')+'<span></span></button>'+
+            ((it.loc && nextIt.loc && it.loc !== nextIt.loc) ? '<a class="tl-gmap-link" href="https://www.google.com/maps/dir/?api=1&travelmode=transit&origin='+encodeURIComponent(it.loc)+'&destination='+encodeURIComponent(nextIt.loc)+'" target="_blank" rel="noopener">구글맵 길찾기 ↗</a>' : '')+'</div>';
+          (function(sp){
+            if (savedNote || recMove) { var lb = document.createElement('b'); lb.textContent = savedNote ? '이동 방법' : '추천 이동'; sp.appendChild(lb); }
+            sp.appendChild(document.createTextNode(savedNote || recMove || '이동 방법 추가'));
+          })(transitRow.querySelector('.tl-transit-btn span'));
+          (function(transitRow, transitKey, savedNote, recMove){
             transitRow.querySelector('.tl-transit-btn').addEventListener('click', function(){
               var pill = transitRow.querySelector('.tl-transit-pill');
               pill.innerHTML = '<form class="tl-transit-form"><input type="text" placeholder="예: 도보 5분, 2번 버스로 10분"><button type="submit">저장</button></form>';
               var inputEl = pill.querySelector('input');
-              inputEl.value = savedNote;
+              inputEl.value = savedNote || recMove;
               inputEl.focus();
               pill.querySelector('form').addEventListener('submit', function(e){
                 e.preventDefault();
                 var val = inputEl.value.trim();
                 var notes = {}; Object.keys(transitNotesLive).forEach(function(k){ notes[k] = transitNotesLive[k]; });
-                if (val) notes[transitKey] = val; else delete notes[transitKey];
+                if (val && val !== recMove) notes[transitKey] = val; else delete notes[transitKey];
                 writeDoc('meta/transitNotes', TRANSIT_KEY, notes, onTransitChange);
                 transitNotesLive = notes;
                 renderDayList(dayIdx, listEl, day);
               });
             });
-          })(transitRow, transitKey, savedNote);
+          })(transitRow, transitKey, savedNote, recMove);
           listEl.appendChild(transitRow);
         }
       });

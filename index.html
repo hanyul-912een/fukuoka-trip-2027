@@ -387,7 +387,7 @@ svg.ico{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;st
 </section>
 
 </div>
-<link rel="stylesheet" href="theme.css?v=11">
+<link rel="stylesheet" href="theme.css?v=12">
 <div id="gate" style="min-height:100vh;display:none;align-items:center;justify-content:center;padding:24px">
   <form id="gateForm" style="width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px;background:var(--surface);box-shadow:var(--shadow);border-radius:22px;padding:22px">
     <div style="font-size:18px;font-weight:800">여행 페이지</div>
@@ -465,7 +465,7 @@ svg.ico{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;st
       } catch(e){}
       gate.style.display = 'none';
       document.getElementById('appRoot').style.display = '';
-      var s = document.createElement('script'); s.src = 'app.js?v=13'; s.onload = initNav; document.body.appendChild(s);
+      var s = document.createElement('script'); s.src = 'app.js?v=14'; s.onload = initNav; document.body.appendChild(s);
     }).catch(function(){ showGate('연결에 실패했어요. 잠시 후 다시 시도해주세요.'); });
   }
 
