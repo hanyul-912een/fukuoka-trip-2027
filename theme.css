@@ -251,3 +251,18 @@ body[data-panel]:not([data-panel="home"]) .hero-meta{margin-top:8px;font-size:12
 .sh-bar button{border:none;font-family:var(--font);font-weight:700;font-size:14px;padding:0 14px;min-height:44px;border-radius:12px;cursor:pointer;white-space:nowrap;}
 .sh-ok{background:var(--ink);color:var(--surface);}
 .sh-del{background:var(--accent-soft);color:#b3261e;}
+
+/* collapsible shop list inside a stop */
+.ss-box{border-top:1px solid var(--line);}
+.ss-box summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:15px 16px;font-size:14px;font-weight:700;color:var(--ink);}
+.ss-box summary::-webkit-details-marker{display:none;}
+.ss-box summary svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s;}
+.ss-box[open] summary svg{transform:rotate(180deg);}
+.ss-list{list-style:none;margin:0;padding:0 16px 14px;display:flex;flex-direction:column;gap:16px;}
+.ss-list li{display:flex;gap:12px;align-items:flex-start;}
+.ss-list img{flex:0 0 auto;width:76px;height:76px;object-fit:cover;border-radius:14px;background:var(--chip-bg);}
+.ss-list div{min-width:0;flex:1;}
+.ss-list b{display:block;font-size:14px;line-height:1.4;color:var(--ink);}
+.ss-list p{margin:3px 0 0;font-size:13px;line-height:1.55;color:var(--ink-soft);}
+.ss-list a{display:inline-block;padding:7px 0;font-size:13px;font-weight:700;color:var(--ink);}
+@media (prefers-reduced-motion:reduce){.ss-box summary svg{transition:none;}}

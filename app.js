@@ -319,6 +319,31 @@
     });
     if (!quiet) ta.focus();
   }
+  // Optional collapsible list of shops inside one stop (stop.shops = [{name,loc,note,img}]).
+  // Open state is remembered so a live re-render doesn't fold it back.
+  var shopsOpen = {};
+  function mountShops(card, it){
+    if (!it.shops || !it.shops.length) return;
+    var d = document.createElement('details'); d.className = 'ss-box';
+    d.open = !!shopsOpen[it.name];
+    d.addEventListener('toggle', function(){ shopsOpen[it.name] = d.open; });
+    d.innerHTML = '<summary><span>매장 '+it.shops.length+'곳 보기</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><ol class="ss-list"></ol>';
+    var ol = d.querySelector('ol');
+    it.shops.forEach(function(s){
+      var li = document.createElement('li');
+      if (s.img) {
+        var im = document.createElement('img'); im.src = s.img; im.alt = ''; im.loading = 'lazy'; im.referrerPolicy = 'no-referrer';
+        im.onerror = function(){ im.remove(); };
+        li.appendChild(im);
+      }
+      var tx = document.createElement('div'), b = document.createElement('b'), p = document.createElement('p'), a = document.createElement('a');
+      b.textContent = s.name; p.textContent = s.note || '';
+      a.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.loc || s.name);
+      a.target = '_blank'; a.rel = 'noopener'; a.textContent = '구글맵 ↗';
+      tx.appendChild(b); tx.appendChild(p); tx.appendChild(a); li.appendChild(tx); ol.appendChild(li);
+    });
+    card.appendChild(d);
+  }
   function mountNotes(card, it){
     var box = document.createElement('div');
     box.className = 'sn-box'; box.dataset.key = stopNoteKey(it);
@@ -431,7 +456,7 @@ var TRIPS = window.__BOOT.trips;
 
     function mergedStops(dayIdx, day){
       var seeded = day.stops.map(function(s){
-        return { seeded:true, time:s.time||'', icon:s.icon, name:s.name, note:s.note, on:s.on, loc:s.loc, move:s.move };
+        return { seeded:true, time:s.time||'', icon:s.icon, name:s.name, note:s.note, on:s.on, loc:s.loc, move:s.move, shops:s.shops };
       });
       var custom = itinCustomLive.filter(function(c){ return c.dayIdx === dayIdx; }).map(function(c){
         var cat = ITIN_CATS[c.cat] || ITIN_CATS.etc;
@@ -651,6 +676,7 @@ var TRIPS = window.__BOOT.trips;
             form.querySelector('.itin-name').focus();
           });
         }
+        mountShops(row.querySelector('.tl-card'), it);
         mountNotes(row.querySelector('.tl-card'), it);
         listEl.appendChild(row);
 
