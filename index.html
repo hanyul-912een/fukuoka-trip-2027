@@ -290,6 +290,7 @@ svg.ico{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;st
   <div class="section-head">
     <h2>예약 기록</h2>
   </div>
+  <div id="resProgress" class="res-progress" hidden></div>
   <button type="button" class="add-btn" id="resToggleForm">+ 예약 등록하기</button>
   <form novalidate id="resForm" style="display:none;flex-direction:column;gap:8px;background:var(--surface);border-radius:18px;box-shadow:var(--shadow);padding:14px;margin:10px 0 14px;">
     <select id="resType" style="border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:var(--font);font-size:13.5px;padding:9px 12px;border-radius:10px;">
@@ -299,8 +300,9 @@ svg.ico{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;st
       <option value="bag">📦 기타</option>
     </select>
     <input id="resName" type="text" placeholder="예약한 곳 (예: 하카타 그랜드 호텔)" style="border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:var(--font);font-size:13.5px;padding:9px 12px;border-radius:10px;">
-    <input id="resNumber" type="text" placeholder="예약 번호 (선택)" style="border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:var(--font);font-size:13.5px;padding:9px 12px;border-radius:10px;">
+    <input id="resNumber" type="text" placeholder="예약 번호 (선택 · 링크 아는 사람은 모두 보여요)" style="border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:var(--font);font-size:13.5px;padding:9px 12px;border-radius:10px;">
     <input id="resDate" type="text" placeholder="날짜/시간 (예: 2/4 체크인)" style="border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:var(--font);font-size:13.5px;padding:9px 12px;border-radius:10px;">
+    <input id="resPrice" type="text" placeholder="가격 (예: 3개 3,600엔)" style="border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:var(--font);font-size:13.5px;padding:9px 12px;border-radius:10px;">
     <input id="resMemo" type="text" placeholder="메모 (선택)" style="border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:var(--font);font-size:13.5px;padding:9px 12px;border-radius:10px;">
     <button type="submit" style="border:none;background:var(--accent);color:var(--accent-ink);font-family:var(--font);font-weight:700;font-size:13.5px;padding:10px;border-radius:10px;cursor:pointer;">예약 추가</button>
   </form>
@@ -385,7 +387,7 @@ svg.ico{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;st
 </section>
 
 </div>
-<link rel="stylesheet" href="theme.css?v=13">
+<link rel="stylesheet" href="theme.css?v=14">
 <div id="gate" style="min-height:100vh;display:none;align-items:center;justify-content:center;padding:24px">
   <form id="gateForm" style="width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px;background:var(--surface);box-shadow:var(--shadow);border-radius:22px;padding:22px">
     <div style="font-size:18px;font-weight:800">여행 페이지</div>
@@ -463,7 +465,7 @@ svg.ico{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;st
       } catch(e){}
       gate.style.display = 'none';
       document.getElementById('appRoot').style.display = '';
-      var s = document.createElement('script'); s.src = 'app.js?v=15'; s.onload = initNav; document.body.appendChild(s);
+      var s = document.createElement('script'); s.src = 'app.js?v=16'; s.onload = initNav; document.body.appendChild(s);
     }).catch(function(){ showGate('연결에 실패했어요. 잠시 후 다시 시도해주세요.'); });
   }
 

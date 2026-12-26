@@ -965,10 +965,13 @@ var TRIPS = window.__BOOT.trips;
     // row 3: 예약 — its own card with a direct "+ 추가" shortcut
     var homeRow3 = document.getElementById('homeRow3');
     homeRow3.innerHTML = '';
-    var resCount = (typeof loadRes === 'function') ? loadRes().length : 0;
-    var resPreview = (typeof loadRes === 'function' && loadRes().length) ? loadRes()[loadRes().length-1] : null;
+    var resAll = (typeof loadRes === 'function') ? loadRes() : [];
+    var resTodo = resAll.filter(function(x){ return x.todo; });
+    var resNext = resTodo.filter(function(x){ return !x.done; })[0];
+    var resT1 = resTodo.length ? resTodo.filter(function(x){ return x.done; }).length + ' / ' + resTodo.length + ' 예약 완료' : (resAll.length ? resAll.length + '건 등록됨' : '예약');
+    var resT2 = resNext ? '다음 · ' + resEsc(resNext.name) : (resAll.length ? resEsc(resAll[resAll.length - 1].name) : '등록된 예약이 없어요');
     var row3Cards = [
-      { title:'예약', icon:'ticket', t1: resCount ? resCount+'건 등록됨' : '예약', t2: resPreview ? resPreview.name : '등록된 예약이 없어요', goto:'reservations', addToggle:'resToggleForm' },
+      { title:'예약', icon:'ticket', t1: resT1, t2: resT2, goto:'reservations', addToggle:'resToggleForm' },
     ];
     row3Cards.forEach(function(rc){
       var card = document.createElement('div'); card.className = 'mini-card';
@@ -1271,14 +1274,50 @@ var TRIPS = window.__BOOT.trips;
   var resNumber = document.getElementById('resNumber');
   var resDate = document.getElementById('resDate');
   var resMemo = document.getElementById('resMemo');
+  var resPrice = document.getElementById('resPrice');
+  var resProgress = document.getElementById('resProgress');
+  var resSubmit = resForm.querySelector('button[type=submit]');
   var resList = document.getElementById('resList');
   var resEditingId = null;
 
-  function loadRes(){ return resLive; }
-  function onResChange(list){ resLive = list; renderRes(); }
+  function resDone(x){ return !x.todo || !!x.done; }
+  function loadRes(){
+    return resLive.slice().sort(function(a, b){
+      return (resDone(a) - resDone(b)) || ((a.ord || 999) - (b.ord || 999));
+    });
+  }
+  function onResChange(list){ resLive = list; renderRes(); refreshHomeForRes(); }
+  function refreshHomeForRes(){
+    if (typeof TRIPS !== 'undefined' && typeof picker !== 'undefined' && picker) renderTrip(TRIPS.find(function(t){ return t.id === picker.value; }) || TRIPS[0]);
+  }
+  function resEsc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return '&#' + c.charCodeAt(0) + ';'; }); }
+  function saveRes(item){
+    resLive = resLive.map(function(x){ return x.id === item.id ? item : x; });
+    writeItem('reservations', RES_KEY, item.id, item, onResChange);
+    renderRes();
+  }
+  function openResEdit(item){
+    resEditingId = item.id;
+    resType.value = item.icon || 'ticket';
+    resName.value = item.name || '';
+    resNumber.value = item.number || '';
+    resDate.value = item.date || '';
+    resPrice.value = item.price || '';
+    resMemo.value = item.memo || '';
+    resSubmit.textContent = '저장';
+    resForm.style.display = 'flex';
+    resForm.scrollIntoView({ block: 'center' });
+  }
 
   function renderRes(){
     var list = loadRes();
+    var todos = list.filter(function(x){ return x.todo; });
+    var doneN = todos.filter(resDone).length;
+    resProgress.hidden = !todos.length;
+    if (todos.length) {
+      resProgress.innerHTML = '<div class="rp-top"><span>예약 체크리스트</span><b>' + doneN + ' / ' + todos.length + ' 완료</b></div>' +
+        '<div class="pack-progress-bar" style="height:6px"><div class="pack-progress-fill" style="width:' + Math.round(doneN / todos.length * 100) + '%"></div></div>';
+    }
     resList.innerHTML = '';
     if (list.length === 0) {
       var empty = document.createElement('div'); empty.className = 'note-banner'; empty.style.margin = '0';
@@ -1287,33 +1326,39 @@ var TRIPS = window.__BOOT.trips;
       return;
     }
     list.forEach(function(item){
-      var card = document.createElement('div'); card.className = 'lcard';
-      var subParts = [];
-      if (item.date) subParts.push(item.date);
-      if (item.number) subParts.push('예약번호 ' + item.number);
-      if (item.memo) subParts.push(item.memo);
+      var done = resDone(item);
+      var card = document.createElement('div'); card.className = 'lcard res-card' + (item.todo && done ? ' done' : '');
+      var rows = [];
+      if (item.when && !done) rows.push(['예약 시기', item.when]);
+      if (item.date) rows.push(['일시', item.date]);
+      if (item.price) rows.push(['가격', item.price]);
+      if (item.number) rows.push(['예약번호', item.number]);
+      if (item.memo) rows.push(['메모', item.memo]);
+      var link = /^https?:\/\//.test(item.link || '') ? item.link : '';
       card.innerHTML =
         '<div class="lcard-top">'+
-          '<div class="lcard-badge">'+icon(item.icon)+'</div>'+
-          '<div class="lcard-title">'+item.name+'</div>'+
-          '<button class="edit" title="수정" style="background:none;border:none;color:var(--ink-soft);font-size:15px;cursor:pointer;margin-right:4px;">✎</button>'+
-          '<button class="rm" title="삭제" style="background:none;border:none;color:var(--ink-soft);font-size:18px;cursor:pointer;">×</button>'+
+          (item.todo
+            ? '<input type="checkbox" class="res-check" aria-label="' + resEsc(item.name) + ' 예약 완료"' + (done ? ' checked' : '') + '>'
+            : '<div class="lcard-badge">'+icon(item.icon)+'</div>')+
+          '<div class="lcard-title">'+resEsc(item.name)+'</div>'+
+          '<button class="edit" title="수정" aria-label="수정">✎</button>'+
+          '<button class="rm" title="삭제" aria-label="삭제">×</button>'+
         '</div>'+
-        (subParts.length ? '<div class="lcard-div"></div><div class="lcard-bottom"><span>'+subParts.join(' · ')+'</span></div>' : '');
+        (rows.length || link ? '<div class="lcard-div"></div><dl class="res-rows">' +
+          rows.map(function(r){ return '<dt>' + r[0] + '</dt><dd>' + resEsc(r[1]) + '</dd>'; }).join('') + '</dl>' +
+          (link ? '<a class="res-link" target="_blank" rel="noopener" href="' + resEsc(link) + '">예약 페이지 열기 ↗</a>' : '') : '');
       card.querySelector('.rm').addEventListener('click', function(){
+        if (item.todo && !confirm('"' + item.name + '" 항목을 지울까요?')) return;
         resLive = resLive.filter(function(x){ return x.id !== item.id; });
         deleteItem('reservations', RES_KEY, item.id, onResChange);
         renderRes();
       });
-      card.querySelector('.edit').addEventListener('click', function(){
-        resEditingId = item.id;
-        resType.value = item.icon || 'ticket';
-        resName.value = item.name || '';
-        resNumber.value = item.number || '';
-        resDate.value = item.date || '';
-        resMemo.value = item.memo || '';
-        resForm.style.display = 'flex';
-        resName.focus();
+      card.querySelector('.edit').addEventListener('click', function(){ openResEdit(item); });
+      var chk = card.querySelector('.res-check');
+      if (chk) chk.addEventListener('change', function(){
+        var next = Object.assign({}, item, { done: chk.checked });
+        saveRes(next);
+        if (next.done) openResEdit(next); // booked → fill in the details right away
       });
       resList.appendChild(card);
     });
@@ -1321,7 +1366,7 @@ var TRIPS = window.__BOOT.trips;
 
   resToggleForm.addEventListener('click', function(){
     var showing = resForm.style.display === 'flex';
-    if (!showing) { resEditingId = null; resForm.reset(); }
+    if (!showing) { resEditingId = null; resForm.reset(); resSubmit.textContent = '예약 추가'; }
     resForm.style.display = showing ? 'none' : 'flex';
     if (!showing) resName.focus();
   });
@@ -1331,14 +1376,16 @@ var TRIPS = window.__BOOT.trips;
     var name = resName.value.trim();
     if (!name) return;
     var id = resEditingId || (Date.now().toString(36) + Math.random().toString(36).slice(2, 5));
-    var entry = { icon: resType.value, name: name, number: resNumber.value.trim(), date: resDate.value.trim(), memo: resMemo.value.trim() };
+    var prev = resLive.filter(function(x){ return x.id === id; })[0] || {};
+    var entry = Object.assign({}, prev, { icon: resType.value, name: name, number: resNumber.value.trim(), date: resDate.value.trim(), price: resPrice.value.trim(), memo: resMemo.value.trim() });
+    delete entry.id;
     var entryWithId = { id: id }; Object.keys(entry).forEach(function(k){ entryWithId[k] = entry[k]; });
     var found = false;
     resLive = resLive.map(function(x){ if (x.id === id) { found = true; return entryWithId; } return x; });
     if (!found) resLive = resLive.concat([entryWithId]);
     writeItem('reservations', RES_KEY, id, entry, onResChange);
     resEditingId = null;
-    resName.value = ''; resNumber.value = ''; resDate.value = ''; resMemo.value = '';
+    resName.value = ''; resNumber.value = ''; resDate.value = ''; resPrice.value = ''; resMemo.value = '';
     resForm.style.display = 'none';
     renderRes();
   });

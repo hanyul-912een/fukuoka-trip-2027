@@ -281,3 +281,15 @@ body[data-panel]:not([data-panel="home"]) .hero-meta{margin-top:8px;font-size:12
 .bnav button{flex:1 1 0;min-width:0;padding-left:0;padding-right:0;}
 .bnav button span{white-space:nowrap;letter-spacing:-0.04em;}
 .home-row3 .mini-card:only-child{grid-column:1/-1;}
+
+/* reservations checklist */
+.res-progress{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:14px 16px;margin-bottom:10px;}
+.res-progress .rp-top{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:9px;}
+#resList{margin-top:10px;}
+.res-check{width:24px;height:24px;flex:0 0 auto;margin:0;accent-color:var(--ink);}
+.res-card .edit,.res-card .rm{background:none;border:none;color:var(--ink-soft);font-size:17px;min-width:32px;min-height:36px;padding:0;cursor:pointer;}
+.res-card.done .lcard-title{color:var(--ink-soft);text-decoration:line-through;}
+.res-rows{display:grid;grid-template-columns:62px minmax(0,1fr);gap:7px 10px;margin:0;padding:13px 16px;font-size:13.5px;line-height:1.5;}
+.res-rows dt{color:var(--ink-soft);}
+.res-rows dd{margin:0;overflow-wrap:anywhere;}
+.res-link{display:block;margin:0 16px 14px;color:var(--link);font-size:13.5px;font-weight:700;text-decoration:none;}
